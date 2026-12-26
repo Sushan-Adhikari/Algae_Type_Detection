@@ -1,6 +1,6 @@
 # Algae type detection
 
-A YOLOv8 model that marks blue-green, brown and red algae in a photo, with a small server around it. We trained it in one day in September 2024 for the IdeaX hackathon.
+A YOLOv8 model that marks blue-green, brown and red algae in a photo, with a small server around it. We made it in September 2024 for the IdeaX hackathon.
 
 **It does not work well enough to use.** I tested it properly in December 2026, and this page shows the result. Please do not use it to decide whether water is safe: some blue-green algae are poisonous, and the model misses almost all of them.
 
