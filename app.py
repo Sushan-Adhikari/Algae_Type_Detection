@@ -1,59 +1,31 @@
-from fastapi import FastAPI, File, UploadFile
-from PIL import Image
+"""A small server that marks algae in a photo. See the README for how often it is wrong.
+
+    uvicorn app:app            # then open http://127.0.0.1:8000/docs
+"""
+import base64
 import io
+
 import cv2
-import torch
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from PIL import Image, UnidentifiedImageError
 from ultralytics import YOLO
-import numpy as np
-from typing import List
 
-# Initialize the FastAPI app
-app = FastAPI()
-
-# Load YOLOv8 model
+app = FastAPI(title="Algae type detection")
 model = YOLO("best_yolov8m_model.pt")
 
-# Class names for algae
-class_names = ["blue-green-algae", "brown-algae", "red-algae"]
-
-def predict(image: Image.Image):
-    # Convert image to OpenCV format
-    image_cv = cv2.cvtColor(np.array(image), cv2.COLOR_RGB2BGR)
-    
-    # Perform inference
-    results = model(image_cv)
-
-    # Process the results
-    detected_objects = []
-    for result in results:
-        for box in result.boxes:
-            class_id = int(box.cls)
-            conf = box.conf
-            bbox = box.xyxy
-            detected_objects.append({
-                "class": class_names[class_id],
-                "confidence": float(conf),
-                "bbox": bbox.tolist()
-            })
-    
-    return detected_objects, results
 
 @app.post("/predict/")
-async def predict_api(file: UploadFile = File(...)):
-    # Read image from the uploaded file
-    image = Image.open(io.BytesIO(await file.read()))
-
-    # Run inference
-    detections, results = predict(image)
-
-    # Annotate the image with bounding boxes
-    result_image = results[0].plot()  # Plot the bounding boxes
-
-    # Convert to bytes to return as response
-    _, encoded_image = cv2.imencode('.jpg', result_image)
-    result_image_bytes = encoded_image.tobytes()
-
+def predict(file: UploadFile = File(...)):
+    """Returns every marked place, and the photo with the marks as base64 text (JPEG)."""
+    try:
+        image = Image.open(io.BytesIO(file.file.read())).convert("RGB")
+    except (UnidentifiedImageError, OSError):
+        raise HTTPException(400, "This file is not a picture.")
+    result = model.predict(image, verbose=False)[0]
+    _, jpeg = cv2.imencode(".jpg", result.plot())
     return {
-        "image": result_image_bytes,  # Encoded result image with bounding boxes
-        "detections": detections  # List of detected algae types and bounding boxes
+        "detections": [
+            {"class": model.names[int(box.cls)], "confidence": float(box.conf), "bbox": box.xyxy[0].tolist()} for box in result.boxes
+        ],
+        "image": base64.b64encode(jpeg.tobytes()).decode("ascii"),
     }

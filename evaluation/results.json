@@ -1,0 +1,33 @@
+{
+ "limit": 0.25,
+ "rows: what is in the photo, columns: the surest answer": {
+  "blue-green-algae": {
+   "photos": 50,
+   "blue-green-algae": 1,
+   "brown-algae": 27,
+   "red-algae": 2,
+   "nothing": 20
+  },
+  "brown-algae": {
+   "photos": 50,
+   "blue-green-algae": 1,
+   "brown-algae": 37,
+   "red-algae": 1,
+   "nothing": 11
+  },
+  "red-algae": {
+   "photos": 50,
+   "blue-green-algae": 0,
+   "brown-algae": 27,
+   "red-algae": 12,
+   "nothing": 11
+  },
+  "none": {
+   "photos": 50,
+   "blue-green-algae": 5,
+   "brown-algae": 12,
+   "red-algae": 2,
+   "nothing": 31
+  }
+ }
+}
